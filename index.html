@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora Blizzard Kamehameha & Hyperdrive Ghost Grid (1-50)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --neon-primary: #00f7ff;
+    --neon-secondary: #ff00d4;
+    --neon-accent: #7cff00;
+    --box-size: 74px;
+    --grid-gap: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    width: 100vw;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #04050d;
+    position: relative;
+    font-family: 'Inter', Arial, sans-serif;
+    color: #ffffff;
+    user-select: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* BACKGROUND: MARAMING KULAY NA GRADIENT RAINBOW ANIMATION LANG */
+  .gradient-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      120deg,
+      #ff004c,
+      #ff7b00,
+      #ffe600,
+      #00ff88,
+      #00e5ff,
+      #4d6dff,
+      #b700ff,
+      #ff00d4,
+      #ff004c
+    );
+    background-size: 420% 420%;
+    opacity: 0.42;
+    animation: rainbowGradientFlow 12s ease infinite;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  @keyframes rainbowGradientFlow {
+    0% {
+      background-position: 0% 50%;
+      filter: hue-rotate(0deg) saturate(1.55);
+    }
+    50% {
+      background-position: 100% 50%;
+      filter: hue-rotate(180deg) saturate(1.85);
+    }
+    100% {
+      background-position: 0% 50%;
+      filter: hue-rotate(360deg) saturate(1.55);
+    }
+  }
+
+  /* FULL-SCREEN HTML5 CANVAS: SEPTIC SHOCK BACKGROUND ONLY */
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    display: block;
+  }
+
+  /* REMOVED STEADY TIMERS & CENTER OVERLAY */
+  #doomAutoAnimLayer,
+  .doom-power-title,
+  .doom-timer-ring,
+  .side-timer-cluster,
+  .side-timer-ring {
+    display: none !important;
+  }
+
+  /* OUTER RAINBOW GRADIENT FRAME */
+  .neon-frame-border {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 8px solid transparent;
+    border-image-slice: 1;
+    border-image-source: linear-gradient(90deg, #ff004c, #ff7b00, #ffe600, #00ff88, #00e5ff, #b700ff, #ff00d4);
+    z-index: 4;
+    pointer-events: none;
+    box-shadow: inset 0 0 35px rgba(0, 255, 136, 0.28), 0 0 25px rgba(255, 0, 212, 0.3);
+  }
+
+  /* CENTERED 50-BOX FLEXBOX GRID: 10 COLUMNS x 5 ROWS (50 BOXES) */
+  .grid-container {
+    --cols: 10;
+    position: relative;
+    margin: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: var(--grid-gap);
+    z-index: 10;
+    width: calc(var(--cols) * var(--box-size) + (var(--cols) - 1) * var(--grid-gap) + 48px);
+    max-width: 96vw;
+    padding: 34px 24px 88px 24px;
+  }
+
+  @media (max-width: 920px) {
+    :root {
+      --box-size: 60px;
+      --grid-gap: 8px;
+    }
+    .grid-container {
+      padding: 28px 18px 96px 18px;
+      width: calc(var(--cols) * var(--box-size) + (var(--cols) - 1) * var(--grid-gap) + 36px);
+    }
+  }
+
+  @media (max-width: 760px) {
+    :root {
+      --box-size: 48px;
+      --grid-gap: 6px;
+    }
+    .grid-container {
+      padding: 24px 12px 104px 12px;
+      width: calc(var(--cols) * var(--box-size) + (var(--cols) - 1) * var(--grid-gap) + 24px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    :root {
+      --box-size: calc((96vw - 74px) / 10);
+      --grid-gap: 5px;
+    }
+    .grid-container {
+      padding: 22px 10px 104px 10px;
+      width: calc(var(--cols) * var(--box-size) + (var(--cols) - 1) * var(--grid-gap) + 20px);
+    }
+  }
+
+  /* INDIVIDUAL NEON FLEXBOXES */
+  .box {
+    flex: 0 0 var(--box-size);
+    width: var(--box-size);
+    height: var(--box-size);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(10, 14, 30, 0.58);
+    border: 2px solid var(--box-glow, #00f7ff);
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 900;
+    color: #ffffff;
+    text-align: center;
+    position: relative;
+    padding: 4px;
+    transform-origin: center center;
+    transition:
+      transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1),
+      border-color 0.2s ease,
+      box-shadow 0.18s ease,
+      color 0.2s ease,
+      background 0.18s ease,
+      filter 0.18s ease;
+    box-shadow:
+      inset 0 0 10px rgba(0, 247, 255, 0.25),
+      0 0 14px rgba(0, 247, 255, 0.42),
+      0 0 24px rgba(255, 0, 212, 0.22);
+  }
+
+  .box:hover,
+  .box.is-hovered {
+    transform: translateY(-4px) scale(1.14) rotate(-1.5deg);
+    background: rgba(12, 42, 88, 0.88);
+    border-color: #ffffff;
+    filter: brightness(1.28);
+    box-shadow:
+      inset 0 0 18px rgba(0, 225, 255, 0.85),
+      0 0 22px rgba(0, 225, 255, 0.95),
+      0 0 38px rgba(0, 140, 255, 0.8),
+      0 10px 22px rgba(0, 0, 0, 0.55);
+    animation: instantHoverPulse 0.55s ease-in-out infinite alternate;
+  }
+
+  @keyframes instantHoverPulse {
+    0% {
+      transform: translateY(-4px) scale(1.12) rotate(-1.5deg);
+    }
+    100% {
+      transform: translateY(-6px) scale(1.17) rotate(1.5deg);
+    }
+  }
+
+  .box:active,
+  .box.is-clicked {
+    transform: scale(0.88) rotate(2deg);
+    background: rgba(215, 248, 255, 0.35);
+    filter: brightness(1.55);
+    box-shadow:
+      inset 0 0 26px #ffffff,
+      0 0 34px #00e5ff,
+      0 0 54px #0084ff;
+    animation: instantClickPop 0.36s cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+  }
+
+  @keyframes instantClickPop {
+    0% { transform: scale(0.85) rotate(-3deg); }
+    55% { transform: scale(1.24) rotate(2deg); }
+    100% { transform: scale(1.08) rotate(0deg); }
+  }
+
+  .box.has-link {
+    border-color: #00ff88;
+    background: rgba(0, 255, 136, 0.14);
+    box-shadow:
+      inset 0 0 12px rgba(0, 255, 136, 0.35),
+      0 0 18px rgba(0, 255, 136, 0.65);
+    color: #a8ffcf;
+  }
+
+  .box.timer-active {
+    border-color: #ffe600;
+    background: rgba(255, 230, 0, 0.12);
+    box-shadow:
+      inset 0 0 10px rgba(255, 230, 0, 0.25),
+      0 0 15px rgba(255, 230, 0, 0.45);
+    color: #fff380;
+  }
+
+  .box.page-full-yellow {
+    border-color: #ffe600;
+    background: rgba(255, 230, 0, 0.2);
+    box-shadow:
+      inset 0 0 14px rgba(255, 230, 0, 0.45),
+      0 0 22px rgba(255, 230, 0, 0.7);
+    color: #fff599;
+  }
+
+  .box.neon-rainbow-forever {
+    animation: neonRainbowCycle 1.8s linear infinite !important;
+    background: rgba(12, 10, 28, 0.62) !important;
+  }
+
+  .box.neon-rainbow-forever .box-num {
+    animation: neonRainbowTextCycle 1.8s linear infinite !important;
+  }
+
+  @keyframes neonRainbowCycle {
+    0% { border-color: #ff004c; color: #ff004c; box-shadow: inset 0 0 12px #ff004c, 0 0 18px #ff004c; }
+    17% { border-color: #ff7b00; color: #ff7b00; box-shadow: inset 0 0 12px #ff7b00, 0 0 18px #ff7b00; }
+    34% { border-color: #ffe600; color: #ffe600; box-shadow: inset 0 0 12px #ffe600, 0 0 18px #ffe600; }
+    51% { border-color: #00ff66; color: #00ff66; box-shadow: inset 0 0 12px #00ff66, 0 0 18px #00ff66; }
+    68% { border-color: #00f0ff; color: #00f0ff; box-shadow: inset 0 0 12px #00f0ff, 0 0 18px #00f0ff; }
+    85% { border-color: #b700ff; color: #b700ff; box-shadow: inset 0 0 12px #b700ff, 0 0 18px #b700ff; }
+    100% { border-color: #ff004c; color: #ff004c; box-shadow: inset 0 0 12px #ff004c, 0 0 18px #ff004c; }
+  }
+
+  @keyframes neonRainbowTextCycle {
+    0% { color: #ff004c; text-shadow: 0 0 10px #ff004c; }
+    17% { color: #ff7b00; text-shadow: 0 0 10px #ff7b00; }
+    34% { color: #ffe600; text-shadow: 0 0 10px #ffe600; }
+    51% { color: #00ff66; text-shadow: 0 0 10px #00ff66; }
+    68% { color: #00f0ff; text-shadow: 0 0 10px #00f0ff; }
+    85% { color: #b700ff; text-shadow: 0 0 10px #b700ff; }
+    100% { color: #ff004c; text-shadow: 0 0 10px #ff004c; }
+  }
+
+  .box-num {
+    font-size: 14px;
+    font-weight: 900;
+    color: #00f7ff;
+    text-shadow: 0 0 10px rgba(0, 247, 255, 0.8);
+    margin-bottom: 2px;
+    transition: color 0.2s ease, text-shadow 0.2s ease, transform 0.14s ease;
+  }
+
+  .box:hover .box-num,
+  .box.is-hovered .box-num,
+  .box.is-clicked .box-num {
+    transform: scale(1.22);
+    color: #ffffff;
+    text-shadow: 0 0 14px #00f7ff, 0 0 22px #0088ff;
+  }
+
+  .box.has-link .box-num {
+    color: #00ff88;
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.85);
+  }
+
+  .box.timer-active .box-num,
+  .box.page-full-yellow .box-num {
+    color: #ffe600;
+    text-shadow: 0 0 10px rgba(255, 230, 0, 0.85);
+  }
+
+  /* MODAL & GHOSTING DIALOG STYLES */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    padding: 16px;
+  }
+
+  .modal-content {
+    margin: 12vh auto;
+    padding: 22px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 440px;
+    position: relative;
+    text-align: center;
+  }
+
+  .ghost-dialog {
+    background: rgba(14, 10, 32, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 2px solid #00f7ff;
+    box-shadow:
+      0 0 28px rgba(255, 0, 212, 0.55),
+      inset 0 0 18px rgba(0, 247, 255, 0.35);
+    color: #ffffff;
+    animation: ghostFloat 2.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes ghostFloat {
+    0% { opacity: 0.84; transform: translateY(-4px) scale(0.99); }
+    100% { opacity: 0.99; transform: translateY(4px) scale(1.01); }
+  }
+
+  .close {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #00f7ff;
+    line-height: 1;
+    transition: transform 0.14s ease, color 0.14s ease;
+  }
+
+  .close:hover {
+    transform: scale(1.25) rotate(90deg);
+    color: #ff00d4;
+  }
+
+  .link-button {
+    display: inline-block;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #ffffff;
+    padding: 11px 20px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    font-weight: 900;
+    min-width: 120px;
+    transition: transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .link-button:hover {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 0 18px rgba(124, 58, 237, 0.8);
+  }
+
+  .link-button:active {
+    transform: scale(0.94);
+  }
+
+  .link-button.active-link {
+    background: linear-gradient(135deg, #00ff88, #00e1ff);
+    color: #050814;
+    box-shadow: 0 0 18px rgba(0, 255, 136, 0.75);
+  }
+
+  .browse-box {
+    border: 3px solid #00ff88;
+    box-shadow: 0 0 26px rgba(0, 255, 136, 0.65);
+    background: rgba(10, 16, 28, 0.92);
+    color: #ffffff;
+  }
+
+  .ghost-input {
+    width: 100%;
+    padding: 11px 12px;
+    margin: 10px 0 6px 0;
+    border-radius: 10px;
+    border: 2px solid #ff00d4;
+    background: rgba(4, 7, 18, 0.78);
+    color: #00f7ff;
+    font-weight: bold;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+  }
+
+  .ghost-input:hover,
+  .ghost-input:focus {
+    border-color: #00f7ff;
+    box-shadow: 0 0 16px rgba(0, 247, 255, 0.55);
+    transform: scale(1.01);
+  }
+
+  .ghost-input::placeholder {
+    color: rgba(226, 248, 255, 0.45);
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+
+  .status-empty {
+    background: rgba(255, 0, 85, 0.25);
+    border: 1px solid #ff0055;
+    color: #ff99bb;
+  }
+
+  .status-filled {
+    background: rgba(0, 255, 136, 0.22);
+    border: 1px solid #00ff88;
+    color: #99ffcf;
+  }
+
+  /* VOICE & STATUS HUD */
+  #voiceSubtitle {
+    position: fixed;
+    bottom: 14px;
+    left: 16px;
+    z-index: 30;
+    max-width: min(62vw, 520px);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(8, 12, 24, 0.78);
+    border: 1px solid rgba(255, 0, 212, 0.5);
+    color: #ffd6f9;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+
+  #netIndicator {
+    position: fixed;
+    bottom: 14px;
+    right: 16px;
+    z-index: 30;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 900;
+    background: rgba(8, 12, 24, 0.78);
+    color: #00ff88;
+    border: 1px solid #00ff88;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <!-- BACKGROUND: MARAMING KULAY NA GRADIENT RAINBOW ANIMATION -->
+  <div class="gradient-overlay"></div>
+
+  <!-- FULL-SCREEN HTML5 CANVAS: SEPTIC SHOCK BACKGROUND ONLY -->
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- RAINBOW NEON BORDER -->
+  <div class="neon-frame-border"></div>
+
+  <!-- CENTERED 50-BOX FLEXBOX CONTAINER (10 COLUMNS x 5 ROWS) -->
+  <div class="grid-container" id="grid"></div>
+
+  <!-- LIVE AI VOICE SUBTITLE & NETWORK STATUS -->
+  <div id="voiceSubtitle">AI Voice Mixed Ready • Hover or Click any box (1–50)</div>
+  <div id="netIndicator">ONLINE • STAY ACTIVE</div>
+
+  <!-- DIALOG 1: GHOSTING DIALOG BOX -->
+  <div id="myModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="boxTitle">
+    <div class="modal-content ghost-dialog">
+      <span class="close" id="closeMyModalBtn" aria-label="Close Dialog">×</span>
+      <div id="boxTitle" style="font-size:14px;color:#00f7ff;font-weight:900;margin-bottom:4px;">FLEXBOX 1</div>
+      <div id="linkStatusBadge" class="status-badge status-empty">WALANG LAMAN NA LINK</div>
+      <p style="margin:6px 0;font-weight:bold;font-size:13px;">CLICK THIS LINK HERE:</p>
+
+      <input
+        type="text"
+        id="ghostLinkInput"
+        class="ghost-input"
+        placeholder="Mag-type/paste ng link (Matic Auto-Save)..."
+        autocomplete="off"
+      />
+      <div id="saveNotice" style="font-size:11px;color:#00ff88;min-height:16px;font-weight:700;"></div>
+
+      <div class="flex flex-wrap justify-center gap-2 mt-1">
+        <button type="button" class="link-button" id="noLinkBtn">No Link</button>
+        <button type="button" class="link-button" style="background:linear-gradient(135deg,#ff0055,#b5179e);min-width:88px;" id="clearLinkBtn">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIALOG 2: BROWSE MAIN PAGE -->
+  <div id="browseModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="browseTitle">
+    <div class="modal-content browse-box">
+      <span class="close" id="closeBrowseModalBtn" aria-label="Close Browse Dialog">×</span>
+      <p id="browseTitle" style="font-weight:900;font-size:18px;color:#00f7ff;margin-bottom:6px;">BROWSING MAIN PAGE...</p>
+      <p style="font-size:13px;color:#cbd5e1;margin-bottom:10px;">Walang naka-save na link sa box na ito. Ghost Auto-Save ready.</p>
+      <button type="button" class="link-button active-link" id="goMainBtn">GO TO MAIN</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  // =========================================================================
+  // 1. MIXED WEB AUDIO API SYNTHESIZED SOUND ENGINE (PERMANENT)
+  // =========================================================================
+  const soundEngine = {
+    ctx: null,
+    masterGain: null,
+    ambientGain: null,
+    ambientStarted: false,
+    lastHoverTime: 0,
+
+    ensureContext() {
+      try {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.42;
+          this.masterGain.connect(this.ctx.destination);
+
+          this.ambientGain = this.ctx.createGain();
+          this.ambientGain.gain.value = 0.085;
+          this.ambientGain.connect(this.masterGain);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        if (!this.ambientStarted) {
+          this.startRainbowBackgroundSoundscape();
+        }
+        return this.ctx;
+      } catch (err) {
+        return null;
+      }
+    },
+
+    startRainbowBackgroundSoundscape() {
+      const ctx = this.ctx;
+      if (!ctx || this.ambientStarted) return;
+      this.ambientStarted = true;
+
+      const baseFreqs = [261.63, 329.63, 392.0, 493.88];
+      baseFreqs.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const voiceGain = ctx.createGain();
+
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.value = freq;
+
+        filter.type = 'lowpass';
+        filter.frequency.value = 720 + idx * 140;
+
+        voiceGain.gain.value = 0.14 / baseFreqs.length;
+
+        osc.connect(filter);
+        filter.connect(voiceGain);
+        voiceGain.connect(this.ambientGain);
+        osc.start();
+      });
+    },
+
+    playInstantHoverShimmer(boxNum = 1) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const nowMs = performance.now();
+      if (nowMs - this.lastHoverTime < 65) return;
+      this.lastHoverTime = nowMs;
+
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const pitch = 380 + ((boxNum * 29) % 420);
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pitch * 0.75, now);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.14);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(pitch * 1.5, now);
+        osc2.frequency.exponentialRampToValueAtTime(pitch * 2.1, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.13, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        osc.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 0.16);
+        osc2.stop(now + 0.16);
+      } catch (e) {}
+    },
+
+    playSepticShockSFX(power = 1) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const sr = ctx.sampleRate;
+
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(145, now);
+        sub.frequency.exponentialRampToValueAtTime(28, now + 0.85);
+        subGain.gain.setValueAtTime(0.001, now);
+        subGain.gain.linearRampToValueAtTime(0.75 * power, now + 0.015);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        sub.connect(subGain);
+        subGain.connect(this.masterGain);
+        sub.start(now);
+        sub.stop(now + 0.95);
+
+        const crackLen = Math.floor(sr * 0.35);
+        const crackBuf = ctx.createBuffer(1, crackLen, sr);
+        const cd = crackBuf.getChannelData(0);
+        for (let i = 0; i < crackLen; i++) {
+          cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / crackLen, 2.2);
+        }
+        const crack = ctx.createBufferSource();
+        crack.buffer = crackBuf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 3.5;
+        filter.frequency.setValueAtTime(1800, now);
+        filter.frequency.exponentialRampToValueAtTime(260, now + 0.35);
+        const cGain = ctx.createGain();
+        cGain.gain.setValueAtTime(0.001, now);
+        cGain.gain.linearRampToValueAtTime(0.5 * power, now + 0.01);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        crack.connect(filter);
+        filter.connect(cGain);
+        cGain.connect(this.masterGain);
+        crack.start(now);
+      } catch (e) {}
+    }
+  };
+
+  // =========================================================================
+  // 2. MIXED WEB SPEECH API AI VOICE ENGINE (PERMANENT)
+  // =========================================================================
+  const voiceEngine = {
+    subtitleEl: document.getElementById('voiceSubtitle'),
+    lastSpokenAt: 0,
+
+    speak(text, throttleMs = 0) {
+      if (!this.subtitleEl) return;
+      this.subtitleEl.textContent = `🗣️ AI Voice Mixed: "${text}"`;
+
+      const nowMs = performance.now();
+      if (throttleMs > 0 && nowMs - this.lastSpokenAt < throttleMs) return;
+      this.lastSpokenAt = nowMs;
+
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const preferred =
+          voices.find((v) => /fil|tl|tagalog/i.test(v.lang)) ||
+          voices.find((v) => /en-PH|en-US|en/i.test(v.lang)) ||
+          null;
+        if (preferred) {
+          utterance.voice = preferred;
+          utterance.lang = preferred.lang;
+        } else {
+          utterance.lang = 'tl-PH';
+        }
+        utterance.rate = 1.04;
+        utterance.pitch = 1.08;
+        utterance.volume = 0.95;
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {}
+    }
+  };
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => {
+      window.speechSynthesis.getVoices();
+    };
+  }
+
+  // =========================================================================
+  // 3. BACKGROUND CANVAS: SEPTIC SHOCK ONLY
+  // =========================================================================
+  const canvas = document.getElementById('fxCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const septicShocks = [];
+  let lastShockAt = 0;
+
+  function makeShockArcs(x, y, power) {
+    const arcs = [];
+    const count = 6 + Math.round(power * 4);
+    for (let i = 0; i < count; i++) {
+      const baseAngle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const pts = [[x, y]];
+      const segs = 6;
+      const len = (110 + Math.random() * 190) * power;
+      for (let s = 1; s <= segs; s++) {
+        const t = s / segs;
+        const jitter = (Math.random() - 0.5) * 34 * t;
+        pts.push([
+          x + Math.cos(baseAngle) * len * t - Math.sin(baseAngle) * jitter,
+          y + Math.sin(baseAngle) * len * t + Math.cos(baseAngle) * jitter
+        ]);
+      }
+      arcs.push(pts);
+    }
+    return arcs;
+  }
+
+  function triggerSepticShock(x, y, power = 1, throttleMs = 0) {
+    const nowMs = performance.now();
+    if (throttleMs > 0 && nowMs - lastShockAt < throttleMs) return;
+    lastShockAt = nowMs;
+
+    septicShocks.push({
+      x,
+      y,
+      power,
+      age: 0,
+      maxAge: 0.95,
+      hue: Math.floor(Math.random() * 360),
+      arcs: makeShockArcs(x, y, power)
+    });
+    if (septicShocks.length > 16) septicShocks.shift();
+    soundEngine.playSepticShockSFX(power);
+  }
+
+  // Auto ambient septic shock pulses in the background
+  setInterval(() => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    triggerSepticShock(
+      w * (0.15 + Math.random() * 0.7),
+      h * (0.15 + Math.random() * 0.7),
+      1.15,
+      0
+    );
+  }, 2200);
+
+  function renderSepticShockBackground() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (let i = septicShocks.length - 1; i >= 0; i--) {
+      const s = septicShocks[i];
+      s.age += 0.016;
+      if (s.age >= s.maxAge) {
+        septicShocks.splice(i, 1);
+        continue;
+      }
+
+      const t = s.age / s.maxAge;
+      const alpha = (1 - t) * s.power;
+
+      // Septic shockwave rings
+      for (let r = 0; r < 3; r++) {
+        const rp = Math.max(0, Math.min(1, (t - r * 0.12) / 0.75));
+        if (rp <= 0) continue;
+        const radius = (1 - Math.pow(1 - rp, 3)) * (220 + 260 * s.power);
+        ctx.strokeStyle = `hsla(${(s.hue + r * 55) % 360}, 100%, 62%, ${(1 - rp) * 0.8 * alpha})`;
+        ctx.lineWidth = (7 * (1 - rp) + 1.5) * s.power;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Electric septic arcs
+      if (t < 0.65) {
+        const fade = (1 - t / 0.65) * alpha;
+        for (const pts of s.arcs) {
+          ctx.beginPath();
+          pts.forEach(([px, py], idx) => (idx ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+          ctx.strokeStyle = `hsla(${s.hue}, 100%, 58%, ${0.65 * fade})`;
+          ctx.lineWidth = 6 * s.power;
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 255, 255, ${fade})`;
+          ctx.lineWidth = 2 * s.power;
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.restore();
+    requestAnimationFrame(renderSepticShockBackground);
+  }
+
+  window.addEventListener('load', () => {
+    renderSepticShockBackground();
+  });
+
+  // =========================================================================
+  // 4. 50 BOXES GRID: 10 COLUMNS x 5 ROWS (PERMANENT)
+  // =========================================================================
+  const TOTAL_BOXES = 50;
+  const STORAGE_KEY = 'aurora_kamehameha_ghost_links_clean_v1';
+
+  let savedLinks = {};
+  let boxTimers = {};
+  let pageFullYellow = {};
+  let rainbowClickedForever = {};
+  let activeBoxIndex = null;
+
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedLinks));
+    } catch (e) {}
+  }
+
+  function getBoxLabel(idx) {
+    const num = idx + 1;
+    const row = Math.floor(idx / 10) + 1;
+    return `Row ${row} • Dr. Doom ${num}`;
+  }
+
+  const gridContainer = document.getElementById('grid');
+  const boxElements = [];
+
+  function updateBoxAppearance(el, idx) {
+    const boxNumber = idx + 1;
+    const rowNumber = Math.floor(idx / 10) + 1;
+    const val = (savedLinks[idx] || '').trim();
+    const timerState = boxTimers[idx] || { sec: 3, hadLink: false };
+    const isRainbowForever = Boolean(rainbowClickedForever[idx]);
+
+    el.classList.remove('has-link', 'timer-active', 'page-full-yellow', 'neon-rainbow-forever');
+
+    if (isRainbowForever) {
+      el.classList.add('neon-rainbow-forever');
+      el.innerHTML = `<span class="box-num">${boxNumber}</span><span style="font-size:7px;">${rowNumber} • Dr. Doom</span><span style="font-size:8px;">${timerState.sec}s • RAINBOW</span>`;
+    } else if (pageFullYellow[idx]) {
+      el.classList.add('page-full-yellow');
+      el.innerHTML = `<span class="box-num">${boxNumber}</span><span style="font-size:7px;">${rowNumber} • Dr. Doom</span><span style="font-size:8px;">${timerState.sec}s • YELLOW</span>`;
+    } else if (val) {
+      el.classList.add('has-link');
+      el.innerHTML = `<span class="box-num">${boxNumber}</span><span style="font-size:7px;">${rowNumber} • Dr. Doom</span><span style="font-size:8px;">${timerState.sec}s • [LINK]</span>`;
+    } else {
+      el.classList.add('timer-active');
+      el.innerHTML = `<span class="box-num">${boxNumber}</span><span style="font-size:7px;">${rowNumber} • Dr. Doom</span><span style="font-size:11px;">${timerState.sec}s</span>`;
+    }
+  }
+
+  function triggerInstantClickAnim(el) {
+    el.classList.remove('is-clicked');
+    void el.offsetWidth;
+    el.classList.add('is-clicked');
+    setTimeout(() => {
+      el.classList.remove('is-clicked');
+    }, 360);
+  }
+
+  for (let i = 0; i < TOTAL_BOXES; i++) {
+    const b = document.createElement('div');
+    b.className = 'box';
+    boxTimers[i] = { sec: 3, hadLink: false };
+    pageFullYellow[i] = false;
+    rainbowClickedForever[i] = false;
+    updateBoxAppearance(b, i);
+
+    b.addEventListener('mouseenter', () => {
+      b.classList.add('is-hovered');
+      const rect = b.getBoundingClientRect();
+      const cxBox = rect.left + rect.width * 0.5;
+      const cyBox = rect.top + rect.height * 0.5;
+      soundEngine.playInstantHoverShimmer(i + 1);
+      triggerSepticShock(cxBox, cyBox, 0.7, 160);
+      voiceEngine.speak(`Hovering box ${i + 1}!`, 1400);
+    });
+
+    b.addEventListener('mouseleave', () => {
+      b.classList.remove('is-hovered');
+    });
+
+    b.addEventListener('mousedown', () => {
+      triggerInstantClickAnim(b);
+      const rect = b.getBoundingClientRect();
+      triggerSepticShock(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 1.35, 0);
+    });
+
+    b.addEventListener('click', () => {
+      triggerInstantClickAnim(b);
+      openGhostDialog(i);
+      const hasSaved = Boolean((savedLinks[i] || '').trim());
+      voiceEngine.speak(
+        hasSaved
+          ? `Box ${i + 1}, may naka-save na link.`
+          : `Box ${i + 1}, walang laman na link.`
+      );
+    });
+
+    gridContainer.appendChild(b);
+    boxElements.push(b);
+  }
+
+  setInterval(() => {
+    for (let i = 0; i < TOTAL_BOXES; i++) {
+      const currentVal = (savedLinks[i] || '').trim();
+      const hasLinkNow = currentVal.length > 0;
+
+      if (!boxTimers[i]) boxTimers[i] = { sec: 3, hadLink: hasLinkNow };
+      if (hasLinkNow) boxTimers[i].hadLink = true;
+
+      boxTimers[i].sec -= 1;
+
+      if (boxTimers[i].sec <= 0) {
+        if (boxTimers[i].hadLink || hasLinkNow) {
+          delete savedLinks[i];
+          saveToStorage();
+          boxTimers[i].hadLink = false;
+          if (activeBoxIndex === i && myModal.style.display === 'block') {
+            ghostInput.value = '';
+            syncDialogButtonState('');
+            saveNotice.style.color = '#ff99bb';
+            saveNotice.textContent = '✓ Na-delete at bumalik sa dati (blangko)!';
+          }
+        } else {
+          delete savedLinks[i];
+          saveToStorage();
+        }
+        boxTimers[i].sec = 3;
+      }
+
+      updateBoxAppearance(boxElements[i], i);
+    }
+  }, 1000);
+
+  // =========================================================================
+  // 5. GHOSTING DIALOG & BROWSE MODAL CONTROLS (PERMANENT)
+  // =========================================================================
+  const myModal = document.getElementById('myModal');
+  const browseModal = document.getElementById('browseModal');
+  const ghostInput = document.getElementById('ghostLinkInput');
+  const noLinkBtn = document.getElementById('noLinkBtn');
+  const clearLinkBtn = document.getElementById('clearLinkBtn');
+  const badge = document.getElementById('linkStatusBadge');
+  const saveNotice = document.getElementById('saveNotice');
+
+  function syncDialogButtonState(val) {
+    const clean = (val || '').trim();
+    if (clean.length > 0) {
+      badge.className = 'status-badge status-filled';
+      badge.textContent = 'MAY LAMAN NA LINK ✓';
+      noLinkBtn.textContent = 'OPEN SAVED LINK';
+      noLinkBtn.classList.add('active-link');
+    } else {
+      badge.className = 'status-badge status-empty';
+      badge.textContent = 'WALANG LAMAN NA LINK';
+      noLinkBtn.textContent = 'No Link';
+      noLinkBtn.classList.remove('active-link');
+    }
+  }
+
+  function openGhostDialog(idx) {
+    activeBoxIndex = idx;
+    const currentVal = (savedLinks[idx] || '').trim();
+    document.getElementById('boxTitle').textContent = `FLEXBOX ${idx + 1} • ${getBoxLabel(idx)}`;
+    ghostInput.value = currentVal;
+    saveNotice.style.color = currentVal ? '#00ff88' : '#cbd5e1';
+    saveNotice.textContent = currentVal
+      ? '✓ Naka-save ang link (3s timer)'
+      : 'Walang naka-save na link (3s timer)';
+    syncDialogButtonState(currentVal);
+    updateBoxAppearance(boxElements[idx], idx);
+    myModal.style.display = 'block';
+    setTimeout(() => ghostInput.focus(), 40);
+  }
+
+  ghostInput.addEventListener('input', function () {
+    if (activeBoxIndex === null) return;
+    const val = this.value.trim();
+    if (val.length > 0) {
+      savedLinks[activeBoxIndex] = val;
+      boxTimers[activeBoxIndex] = { sec: 3, hadLink: true };
+      saveNotice.style.color = '#00ff88';
+      saveNotice.textContent = '✓ Matic Auto-Saved!';
+    } else {
+      delete savedLinks[activeBoxIndex];
+      boxTimers[activeBoxIndex] = { sec: 3, hadLink: false };
+      saveNotice.style.color = '#ff99bb';
+      saveNotice.textContent = 'Cleared (Blangko)';
+    }
+    saveToStorage();
+    updateBoxAppearance(boxElements[activeBoxIndex], activeBoxIndex);
+    syncDialogButtonState(val);
+  });
+
+  clearLinkBtn.addEventListener('click', function () {
+    if (activeBoxIndex === null) {
+      voiceEngine.speak('Cleared. Walang laman.');
+      return;
+    }
+    ghostInput.value = '';
+    delete savedLinks[activeBoxIndex];
+    boxTimers[activeBoxIndex] = { sec: 3, hadLink: false };
+    pageFullYellow[activeBoxIndex] = false;
+    saveToStorage();
+    updateBoxAppearance(boxElements[activeBoxIndex], activeBoxIndex);
+    syncDialogButtonState('');
+    saveNotice.style.color = '#ff99bb';
+    saveNotice.textContent = '✓ Na-clear at bumalik sa blangko!';
+    voiceEngine.speak(`Box ${activeBoxIndex + 1} na-clear na. Walang laman.`);
+  });
+
+  function closeAllModals() {
+    myModal.style.display = 'none';
+    browseModal.style.display = 'none';
+  }
+
+  document.getElementById('closeMyModalBtn').addEventListener('click', () => {
+    closeAllModals();
+    voiceEngine.speak('Dialog closed.');
+  });
+
+  document.getElementById('closeBrowseModalBtn').addEventListener('click', () => {
+    closeAllModals();
+    voiceEngine.speak('Browse dialog closed.');
+  });
+
+  document.getElementById('goMainBtn').addEventListener('click', () => {
+    closeAllModals();
+    voiceEngine.speak('Going to main grid.');
+  });
+
+  noLinkBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    const currentLink =
+      activeBoxIndex !== null
+        ? ((savedLinks[activeBoxIndex] || ghostInput.value || '').trim())
+        : '';
+
+    if (!currentLink) {
+      voiceEngine.speak('Walang laman na link. Opening browse main page.');
+      myModal.style.display = 'none';
+      setTimeout(() => {
+        browseModal.style.display = 'block';
+      }, 180);
+    } else {
+      voiceEngine.speak('May laman na link! Opening link.');
+      if (activeBoxIndex !== null) {
+        rainbowClickedForever[activeBoxIndex] = true;
+        pageFullYellow[activeBoxIndex] = true;
+        updateBoxAppearance(boxElements[activeBoxIndex], activeBoxIndex);
+      }
+      let formattedUrl = currentLink;
+      if (!/^https?:\/\//i.test(formattedUrl)) {
+        formattedUrl = 'https://' + formattedUrl;
+      }
+      window.open(formattedUrl, '_blank', 'noopener,noreferrer');
+    }
+  });
+
+  window.addEventListener('click', (e) => {
+    if (e.target === myModal) {
+      myModal.style.display = 'none';
+      voiceEngine.speak('Closed ghost dialog.');
+    }
+    if (e.target === browseModal) {
+      closeAllModals();
+      voiceEngine.speak('Closed browse dialog.');
+    }
+  });
+
+  // =========================================================================
+  // 6. NETWORK INDICATOR & STAY ACTIVE (PERMANENT)
+  // =========================================================================
+  const netIndicator = document.getElementById('netIndicator');
+
+  function updateNetworkStatus() {
+    if (!navigator.onLine) {
+      netIndicator.textContent = 'OFFLINE';
+      netIndicator.style.color = '#ff4d8d';
+      netIndicator.style.borderColor = '#ff4d8d';
+    } else {
+      netIndicator.textContent = 'ONLINE • STAY ACTIVE';
+      netIndicator.style.color = '#00ff88';
+      netIndicator.style.borderColor = '#00ff88';
+    }
+  }
+
+  window.addEventListener('offline', updateNetworkStatus);
+  window.addEventListener('online', updateNetworkStatus);
+  updateNetworkStatus();
+
+  history.pushState(null, document.title, location.href);
+  window.addEventListener('popstate', function () {
+    history.pushState(null, document.title, location.href);
+  });
+})();
+</script>
+</body>
+</html>
